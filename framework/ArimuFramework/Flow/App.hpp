@@ -12,6 +12,20 @@ namespace ArimuFramework
 
 		// R3Cpp's built-in diagnostics (Debug: on, writes R3CppReport.txt at exit).
 		R3::DiagnosticsOptions diagnostics{};
+
+		// ---- hooks (all optional) ----
+
+		// After the framework's window / R3 setup, before the AppContext is made (fonts, window style, preloads ...).
+		std::function<void()> setup;
+
+		// Your own loading screen (derive from LoadingScreen). nullptr = the default fade.
+		std::function<std::unique_ptr<LoadingScreen>()> makeLoadingScreen;
+
+		// Every frame, before R3 runs the frame (debug keys ...).
+		std::function<void()> beforeFrame;
+
+		// Wraps the frame's drawing (render targets, overlays ...). Call draw() inside. nullptr = just draw().
+		std::function<void(const std::function<void()>& draw)> drawFrame;
 	};
 
 	// The game's entry: receives the app context and a token canceled when the window closes. Return when the game quits.

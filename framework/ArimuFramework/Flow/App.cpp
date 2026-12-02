@@ -19,21 +19,36 @@ namespace ArimuFramework
 		}
 
 		R3::Siv3D::Setup(settings.diagnostics);
+		if (settings.setup)
+		{
+			settings.setup();
+		}
 		R3::ObservableSystem::RegisterUnhandledExceptionHandler([](std::exception_ptr error) {
 			Logger << U"[R3] unhandled: " << Unicode::FromUTF8(R3::ExceptionMessage(error));
 		});
 
 		{
 			R3::CancellationTokenSource lifetime;
-			AppContext app;
+			AppContext app{ settings.makeLoadingScreen ? settings.makeLoadingScreen() : nullptr };
 			app.loading.CoverInstantly();
 			R3::UniTask<> game = gameMain(app, lifetime.Token());
 
 			while (!game.IsCompleted() && System::Update())
 			{
+				if (settings.beforeFrame)
+				{
+					settings.beforeFrame();
+				}
 				R3::Siv3D::Update(); // timers, frame work, coroutines, input streams
 				app.UpdateFrame();   // UI of the current scene
-				app.DrawFrame();
+				if (settings.drawFrame)
+				{
+					settings.drawFrame([&app] { app.DrawFrame(); });
+				}
+				else
+				{
+					app.DrawFrame();
+				}
 			}
 
 			lifetime.Cancel(); // window closed: everything waiting ends as canceled

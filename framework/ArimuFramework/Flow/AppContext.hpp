@@ -15,12 +15,16 @@ namespace ArimuFramework
 	class AppContext
 	{
 	public:
-		AppContext();
+		explicit AppContext(std::unique_ptr<LoadingScreen> loadingScreen = nullptr);
 		AppContext(const AppContext&) = delete;
 		AppContext& operator=(const AppContext&) = delete;
 		~AppContext();
 
-		LoadingScreen loading;
+	private:
+		std::unique_ptr<LoadingScreen> m_loadingScreen; // declared first: `loading` refers to it
+
+	public:
+		LoadingScreen& loading;
 		SceneLoader scenes;
 		InputBindings inputBindings;
 		InputSimulator inputSimulator;

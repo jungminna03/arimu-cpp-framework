@@ -80,7 +80,7 @@ R3::UniTask<SceneResult> IngameLoop::OnRunAsync(R3::CancellationToken ct)
 1. Siv3D는 `-DSIV3D_DIR`, `C:/Siv3D_0.6.16`, 환경 변수 `SIV3D_0_6_16` 순으로 찾습니다.
 2. Siv3D 엔진 리소스(`App/engine`, `App/Resource.rc`가 셰이더 · 폰트를 넣음)는 이 저장소에 없습니다.
    아무 Siv3D 프로젝트의 `engine` 폴더를 `App/engine`에 복사하거나, `-DSIV3D_ENGINE_DIR=<Siv3D 프로젝트>/App/engine`을 넘기세요.
-3. R3Cpp는 GitHub에서 받습니다 (태그 `v0.1.1`). 로컬 사본을 쓰려면 `-DR3CPP_SOURCE_DIR=<경로>`.
+3. R3Cpp는 GitHub에서 받습니다 (태그 `v0.1.2`). 로컬 사본을 쓰려면 `-DR3CPP_SOURCE_DIR=<경로>`.
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIV3D_ENGINE_DIR=<경로>/App/engine
@@ -91,8 +91,20 @@ cd App && "ArimuFrameworkSample(debug).exe" --autoplay
 내 게임에서 쓰기: `-DARIMU_FRAMEWORK_BUILD_SAMPLE=OFF`로 `add_subdirectory(arimu-cpp-framework)` 하고,
 `ArimuFramework::ArimuFramework`를 링크한 뒤 `arimu_framework_add_game(<target> APP_DIR <dir> SOURCES ...)`로 exe를 만듭니다.
 
+`RunApp(settings, GameMain)`은 실제 게임이 프레임워크 바깥에서 필요한 일을 위한 훅을 받습니다 (모두 선택):
+
+```cpp
+ArimuFramework::AppSettings settings{ .title = U"My Game", .sceneSize = { 1920, 1080 } };
+settings.setup             = [] { /* 폰트, 창 스타일, 미리 읽기 */ };
+settings.makeLoadingScreen = [] { return std::make_unique<MyLoadingScreen>(); }; // LoadingScreen을 상속
+settings.beforeFrame       = [] { /* 디버그 키. 매 프레임 R3가 돌리기 전 */ };
+settings.drawFrame         = [](const auto& draw) { /* 렌더 타깃, 오버레이 */ draw(); };
+```
+
 ## 현재 상태
 
+v0.2.0 — `AppSettings` 훅(setup / 로딩 화면 / 프레임 전 / 프레임 그리기)과 바꿔 끼울 수 있는 `LoadingScreen`(virtual).
+Project Arimu를 옮기면서 추가했습니다. R3Cpp v0.1.2가 필요합니다.
 v0.1.0 — exe-unity-framework의 핵심: 흐름, 컨텍스트, 입력, 리소스, 사운드, UI(씬 / 팝업 / 버튼), 로딩 화면.
 이 위에서 도는 제 게임 Project Arimu와 함께 개발합니다.
 

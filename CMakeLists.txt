@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(ArimuCppFramework
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "exe-unity-framework in C++: Siv3D + R3Cpp (async game flow, reactive input, scene-scoped services)"
     LANGUAGES CXX)
 
@@ -24,7 +24,7 @@ if(NOT TARGET R3Cpp::R3Cpp)
     else()
         FetchContent_Declare(R3Cpp
             GIT_REPOSITORY https://github.com/jungminna03/R3Cpp.git
-            GIT_TAG        v0.1.1
+            GIT_TAG        v0.1.2
             GIT_SHALLOW    TRUE)
     endif()
     FetchContent_MakeAvailable(R3Cpp)

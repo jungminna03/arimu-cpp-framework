@@ -25,7 +25,9 @@ function(arimu_framework_use_siv3d target)
         _SILENCE_CXX20_CISO646_REMOVED_WARNING
         _SILENCE_ALL_CXX23_DEPRECATION_WARNINGS
         _SILENCE_ALL_MS_EXT_DEPRECATION_WARNINGS)
-    target_compile_options(${target} PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:/utf-8;/Zc:__cplusplus;/permissive-;/W4;/wd26451;/wd26812>")
+    # Siv3D needs UTF-8 sources and a correct __cplusplus everywhere; the warning level stays private to each target.
+    target_compile_options(${target} PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:/utf-8;/Zc:__cplusplus>")
+    target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/permissive-;/W4;/wd26451;/wd26812>")
     target_link_directories(${target} PUBLIC "${SIV3D_DIR}/lib/Windows")
     target_link_libraries(${target} PUBLIC
         "$<$<CONFIG:Debug>:${SIV3D_DIR}/lib/Windows/Siv3D_d.lib>"
@@ -58,6 +60,7 @@ function(arimu_framework_add_game target)
     enable_language(RC)
     add_executable(${target} WIN32 ${ARG_SOURCES} "${ARG_APP_DIR}/Resource.rc")
     target_link_libraries(${target} PRIVATE ArimuFramework::ArimuFramework)
+    target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/permissive-;/W4;/wd26451;/wd26812>")
     set_source_files_properties("${ARG_APP_DIR}/Resource.rc" PROPERTIES COMPILE_FLAGS "/I\"${SIV3D_DIR}/include\"")
     foreach(_dll IN ITEMS advapi32 crypt32 dwmapi gdi32 imm32 ole32 oleaut32 opengl32 shell32 shlwapi user32 winmm ws2_32)
         target_link_options(${target} PRIVATE "/DELAYLOAD:${_dll}.dll")

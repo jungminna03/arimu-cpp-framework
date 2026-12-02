@@ -81,7 +81,7 @@ Requirements: Windows, Visual Studio 2022+ (MSVC), CMake 3.24+, [OpenSiv3D 0.6.1
 1. Siv3D is found at `-DSIV3D_DIR`, `C:/Siv3D_0.6.16`, or the `SIV3D_0_6_16` environment variable.
 2. Siv3D's engine resources (`App/engine`, shaders and fonts embedded by `App/Resource.rc`) are not in this repository.
    Copy the `engine` folder of any Siv3D project into `App/engine`, or pass `-DSIV3D_ENGINE_DIR=<a Siv3D project>/App/engine`.
-3. R3Cpp is fetched from GitHub (tag `v0.1.1`). Use `-DR3CPP_SOURCE_DIR=<path>` for a local checkout.
+3. R3Cpp is fetched from GitHub (tag `v0.1.2`). Use `-DR3CPP_SOURCE_DIR=<path>` for a local checkout.
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIV3D_ENGINE_DIR=<path>/App/engine
@@ -92,8 +92,20 @@ cd App && "ArimuFrameworkSample(debug).exe" --autoplay
 Use it in your game: `add_subdirectory(arimu-cpp-framework)` with `-DARIMU_FRAMEWORK_BUILD_SAMPLE=OFF`, link
 `ArimuFramework::ArimuFramework`, and build your exe with `arimu_framework_add_game(<target> APP_DIR <dir> SOURCES ...)`.
 
+`RunApp(settings, GameMain)` takes optional hooks for what a real game needs around the framework:
+
+```cpp
+ArimuFramework::AppSettings settings{ .title = U"My Game", .sceneSize = { 1920, 1080 } };
+settings.setup             = [] { /* fonts, window style, preloads */ };
+settings.makeLoadingScreen = [] { return std::make_unique<MyLoadingScreen>(); }; // derive from LoadingScreen
+settings.beforeFrame       = [] { /* debug keys, every frame before R3 runs it */ };
+settings.drawFrame         = [](const auto& draw) { /* render target, overlays */ draw(); };
+```
+
 ## Status
 
+v0.2.0 — `AppSettings` hooks (setup / loading screen / before-frame / draw-frame) and a replaceable `LoadingScreen`
+(virtual), added while porting Project Arimu. Requires R3Cpp v0.1.2.
 v0.1.0 — the exe-unity-framework core: flow, contexts, input, resources, sound, UI (scene / popups / button), loading screen.
 It is developed together with my game Project Arimu, which runs on it.
 

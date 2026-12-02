@@ -9,26 +9,34 @@ namespace ArimuFramework
 
 	// Covers the screen while the scene changes. One per app (AppContext), kept across scenes.
 	// SceneLoader uses it: ShowAsync -> (new scene, CoreLoop::PrepareAsync) -> HideAsync.
+	// A game can bring its own look: derive from it, override the virtual functions, and return it from
+	// AppSettings::makeLoadingScreen.
 	class LoadingScreen
 	{
 	public:
 		double fadeSeconds = 0.2;
 		double minShowSeconds = 0.4; // stays at least this long even if loading is fast (no flicker)
 
-		bool IsShown() const noexcept { return m_shown; }
+		LoadingScreen() = default;
+		LoadingScreen(const LoadingScreen&) = delete;
+		LoadingScreen& operator=(const LoadingScreen&) = delete;
+		virtual ~LoadingScreen() = default;
+
+		// True while covered or covering / uncovering (input does not reach the scene UI).
+		virtual bool IsShown() const noexcept { return m_shown; }
 
 		// Covers the screen (fade in). Returns immediately if already covered.
-		R3::UniTask<> ShowAsync(R3::CancellationToken cancellationToken);
+		virtual R3::UniTask<> ShowAsync(R3::CancellationToken cancellationToken);
 
 		// Uncovers (fade out) after minShowSeconds. Returns immediately if not covered.
-		R3::UniTask<> HideAsync(R3::CancellationToken cancellationToken);
+		virtual R3::UniTask<> HideAsync(R3::CancellationToken cancellationToken);
 
 		// Covers instantly (first frame of the game).
-		void CoverInstantly();
+		virtual void CoverInstantly();
 
-		void SetProgress(double value) { m_progress = Clamp(value, 0.0, 1.0); }
+		virtual void SetProgress(double value) { m_progress = Clamp(value, 0.0, 1.0); }
 
-		void Draw() const;
+		virtual void Draw() const;
 
 	private:
 		R3::UniTask<> FadeAsync(double from, double to, R3::CancellationToken cancellationToken);

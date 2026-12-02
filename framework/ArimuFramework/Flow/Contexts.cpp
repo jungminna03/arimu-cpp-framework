@@ -3,8 +3,10 @@
 
 namespace ArimuFramework
 {
-	AppContext::AppContext()
-		: scenes{ loading }
+	AppContext::AppContext(std::unique_ptr<LoadingScreen> loadingScreen)
+		: m_loadingScreen{ loadingScreen ? std::move(loadingScreen) : std::make_unique<LoadingScreen>() }
+		, loading{ *m_loadingScreen }
+		, scenes{ loading }
 	{
 	}
 
